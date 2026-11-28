@@ -13,6 +13,10 @@ class HeatTransfer(QWidget):
         self.sigma = 1
         self.dt = 0.01
 
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
+
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
 
@@ -20,7 +24,8 @@ class HeatTransfer(QWidget):
 
     def setup(self):
         self.setWindowTitle("Heat Transfer")
-        self.setFixedSize(700, 420)
+        self.setGeometry(120,200,700,420)
+        self.setFixedSize(self.size())
 
         self.left_slider = QSlider(Qt.Orientation.Vertical, self)
         self.left_slider.setRange(0, 200)
@@ -70,7 +75,7 @@ class HeatTransfer(QWidget):
         self.conductivity_label = QLabel("Conductivity", self)
         self.conductivity_label.move(315, 50)
         self.conductivity_input = QDoubleSpinBox(self)
-        self.conductivity_input.setRange(0.0, 1000.0)
+        self.conductivity_input.setRange(1, 1000.0)
         self.conductivity_input.setDecimals(2)
         self.conductivity_input.setSuffix(" J/s°C")
         self.conductivity_input.setValue(self.sigma)
@@ -161,7 +166,9 @@ class HeatTransfer(QWidget):
         self.right_visual.setStyleSheet(self.temp_to_color(self.b2.temp))
 
     def open_graphs_window(self):
-        self.graph_window = Graph()
+        self.graph_window = Graph(self)
+        main_geometry = self.frameGeometry()
+        self.graph_window.move(main_geometry.right() + 1, main_geometry.top())
         self.graph_window.show()
 
     def show_about(self):
@@ -203,6 +210,14 @@ class HeatTransfer(QWidget):
         self.right_slider.blockSignals(True)
         self.right_slider.setValue(round(new_T2))
         self.right_slider.blockSignals(False)
+
+        if self.time_history:
+            next_step = self.time_history[-1] + self.dt
+        else:
+            next_step = 0.0
+        self.time_history.append(next_step)
+        self.body1_temp_history.append(new_T1)
+        self.body2_temp_history.append(new_T2)
 
 if __name__ == "__main__":
     app = QApplication()
