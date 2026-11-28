@@ -12,6 +12,7 @@ class HeatTransfer(QWidget):
         self.b2 = Body(mass=10, heat_capacity=0.40, temp=0)
         self.sigma = 1
         self.dt = 0.01
+        self.equilibrium_dt = 0.3
 
         self.time_history = []
         self.body1_temp_history = []
@@ -218,6 +219,11 @@ class HeatTransfer(QWidget):
         self.time_history.append(next_step)
         self.body1_temp_history.append(new_T1)
         self.body2_temp_history.append(new_T2)
+
+        if abs(new_T1 - new_T2) <= self.equilibrium_dt:
+            self.timer.stop()
+            self.start_button.setChecked(False)
+            self.start_button.setText("Start")
 
 if __name__ == "__main__":
     app = QApplication()
